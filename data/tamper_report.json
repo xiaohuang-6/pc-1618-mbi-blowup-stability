@@ -70,7 +70,7 @@
     },
     {
       "description": "Manifest rejects zeroed SHA-256 digest",
-      "detail": "ValueError: AssertionError: Manifest mismatch on README.md: got (f5153eb5e0b02fdbd6d3ade1570fb877d3832e62e95ae31",
+      "detail": "ValueError: AssertionError: Manifest mismatch on README.md: got (59599784a5dee7be85051f9a15ad1ca264a8aff47742369",
       "id": "T12",
       "rejected": true
     },
