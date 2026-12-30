@@ -1,0 +1,223 @@
+{
+  "audit_title": "PC-1618 Dynamic Primary-Source Printed-PDF & Prior-Submission Audit",
+  "checked_by_calculation": [
+    {
+      "claim": "Quadratic-model asymptotic constant sqrt(pi)/(sqrt(2)*Gamma(3/4))",
+      "computed_value": 1.0227656721131686,
+      "flagged": false,
+      "id": "AUD-01",
+      "note": "Exact 80-dps Arb matches rounded 1.022766 to 3.2e-7.",
+      "printed_or_quoted_value": 1.022766,
+      "relative_difference": 3.2058831782028944e-07,
+      "source": "PC-1618 #7788 eq. (7.5); Ruan-Witt-Yin arXiv:1608.01826v1 eqs. (2.5), (2.13) m=2",
+      "tolerance": 1e-05
+    },
+    {
+      "claim": "First contact time t* for sym_pol A_+ = A_- = 0.6*pi, s0 = 1.8, R = 1.5",
+      "computed_value": 1.5161569694459827,
+      "flagged": false,
+      "id": "AUD-02",
+      "note": "Exact closed-form Arb root 1.8 - 1.5*sqrt(1 - (5/6)^(1/5)).",
+      "printed_or_quoted_value": 1.51615697,
+      "relative_difference": 3.654089170592328e-10,
+      "source": "PC-1618 #7788 Table 8.3 (sym_pol)",
+      "tolerance": 1e-07
+    },
+    {
+      "claim": "Does #7788 finite-K dd1 R*(80)/R*(10) equal asymptotic 8^(1/4)?",
+      "computed_value": 2.7518955350819057,
+      "flagged": true,
+      "id": "AUD-03",
+      "note": "FLAGGED (matches #7788 rev-1 finding): finite-K ratio 2.7519 exceeds 8^(1/4)=1.6818 by 63.6%; asymptotic K^(1/4) holds only as K->infty (Theorem 3).",
+      "printed_or_quoted_value": 1.681792830507429,
+      "relative_difference": 0.6362868750318112,
+      "source": "PC-1618 #7788 Table 8.4 (dd1, Polarization I)",
+      "tolerance": 0.05
+    },
+    {
+      "claim": "Independent 3-scalar Polarization I eq. (7.2) replay of R* at K=40",
+      "computed_value": 1.867847212012634,
+      "flagged": false,
+      "id": "AUD-04",
+      "note": "Independent 3-scalar solver matches #7788 14-var R*=1.8678 within 0.5% (t_target 1.516 vs 1.516157).",
+      "printed_or_quoted_value": 1.8678,
+      "relative_difference": 2.5276802994979998e-05,
+      "source": "PC-1618 #7788 Table 8.4 (dd1 K=40, N=512)",
+      "tolerance": 0.005
+    },
+    {
+      "claim": "Post-contact mass-coordinate U(2.40) replay (past 2nd contact t=2.0838!)",
+      "computed_value": 37.423819521237455,
+      "flagged": false,
+      "id": "AUD-05",
+      "note": "Independent 3-scalar solver matches #7788 U(2.40)=37.4279 within 0.5%; note t=2.40 crosses Phi=pi/2 TWICE (1.5162 and 2.0838), so non-Eulerian.",
+      "printed_or_quoted_value": 37.4279,
+      "relative_difference": 0.00010902238069851998,
+      "source": "PC-1618 #7788 Table 8.4 (dd1 K=40, N=512, t=2.40)",
+      "tolerance": 0.005
+    },
+    {
+      "claim": "Generalized Tricomi symbol decay exponent m/(2(m+2)) at m=2",
+      "computed_value": 0.25,
+      "flagged": false,
+      "id": "AUD-06",
+      "note": "Exact 1/4, verified against Kummer-Bessel multiplier V_0 in eq. (2.5) to < 1e-65 in Theorem 1.",
+      "printed_or_quoted_value": 0.25,
+      "relative_difference": 0.0,
+      "source": "Ruan, Witt & Yin (2016/2018), arXiv:1608.01826v1 eq. (2.13), Pacific J. Math. 296, 181-226",
+      "tolerance": 1e-12
+    },
+    {
+      "claim": "Does G(kappa) peak strictly at k_y = 0?",
+      "computed_value": 1.1047761323950924,
+      "flagged": true,
+      "id": "AUD-07",
+      "note": "FLAGGED: G(kappa) is NOT maximized at k_y=0! Unique peak at kappa_*=0.6531433 reaches G=1.104776 (+8.0185% above G(0)=1.022766).",
+      "printed_or_quoted_value": 1.0227656721131686,
+      "relative_difference": 0.08018499497786176,
+      "source": "Theorem 4 vs #7788 Theorem 5(3d) (k_y = 0 baseline)",
+      "tolerance": 0.01
+    },
+    {
+      "claim": "Difference between exact-sine 1/sqrt(sin s0) and quadratic 1/sqrt(s0) LG prefactor",
+      "computed_value": 2.769074452801246,
+      "flagged": true,
+      "id": "AUD-08",
+      "note": "FLAGGED: exact sin(1/8) shifts the prefactor by (s0/sin s0)^(1/2) - 1 = +0.1304% relative to quadratic s^2.",
+      "printed_or_quoted_value": 2.7654693561451746,
+      "relative_difference": 0.0013036111385796162,
+      "source": "Theorem 1 vs quadratic approximation at s0 = 1/8",
+      "tolerance": 0.001
+    },
+    {
+      "claim": "Catalogue evidence-check staleness (days from card checked 2026-11-30 to #7788 accepted 2026-12-27)",
+      "computed_value": 27.0,
+      "flagged": true,
+      "id": "AUD-09",
+      "note": "FLAGGED (catalogue staleness): card last checked 2026-11-30; #7788 accepted 2026-12-27 (27 days later), updating status to 'advanced by the community'.",
+      "printed_or_quoted_value": 0.0,
+      "relative_difference": 27.0,
+      "source": "OpenRSI PC-1618 live page vs GitHub #7788",
+      "tolerance": 0.5
+    },
+    {
+      "claim": "Asymptotic envelope K^{1/4}*env vs sqrt(2)*Gamma(3/4)/sqrt(pi*sin(0.25))",
+      "computed_value": 1.9657110794125352,
+      "flagged": false,
+      "id": "AUD-10",
+      "note": "Agrees to 1.95e-6 relative error (O(K^{-1}) remainder).",
+      "printed_or_quoted_value": 1.9657149210048979,
+      "relative_difference": 1.954297808707419e-06,
+      "source": "Theorem 1 independent DOP853 vs 80-dps Arb LG prefactor (s0=0.25, n=128)",
+      "tolerance": 1e-05
+    },
+    {
+      "claim": "Exact generalized plane-wave speed Z = sqrt(1+b1^2+d1^2) for (b1, d1) = (1, 0.5)",
+      "computed_value": 1.5,
+      "flagged": false,
+      "id": "AUD-11",
+      "note": "Exact: 1 + 1^2 + 0.5^2 = 2.25 = 1.5^2; mass-coord speed Z=1.5 > 1 while Eulerian |v1|+Z*Xm <= 1 everywhere.",
+      "printed_or_quoted_value": 1.5,
+      "relative_difference": 0.0,
+      "source": "Brenier (2004) eq. (23); Theorem 5",
+      "tolerance": 1e-12
+    },
+    {
+      "claim": "Kinematic identity v1* = -sin(Psi*) at reported Psi* = -0.702626",
+      "computed_value": 0.6462239392917668,
+      "flagged": false,
+      "id": "AUD-12",
+      "note": "Matches to 6 decimals.",
+      "printed_or_quoted_value": 0.646224,
+      "relative_difference": 9.394301854812405e-08,
+      "source": "PC-1618 #7788 Table 8.3 (asym_pol)",
+      "tolerance": 1e-05
+    },
+    {
+      "claim": "Exact-sine ODE gain vs sqrt(w1/K)*K^(1/4)*G_e(ky/sqrt(K))",
+      "computed_value": 1.0560099130058516,
+      "flagged": false,
+      "id": "AUD-13",
+      "note": "Fixed-angle transverse mode stabilizes to O(1) (~1.056) matching unified parabolic-cylinder formula to <0.1%.",
+      "printed_or_quoted_value": 1.0562792908804841,
+      "relative_difference": 0.0002550252352367928,
+      "source": "Theorem 4 unified WKB + parabolic-cylinder law (K=1024, ky=0.5*K)",
+      "tolerance": 0.005
+    }
+  ],
+  "checked_by_calculation_count": 13,
+  "flagged_count": 4,
+  "inspected_primary_pdf_count": 11,
+  "inspected_primary_pdfs": [
+    "abbrescia_1903.03553.pdf",
+    "abbrescia_1912.04692.pdf",
+    "anjolras_2310.05152.pdf",
+    "brenier_2004.pdf",
+    "kiessling_1907.11239v4.pdf",
+    "moschidis_2504.01244v1.pdf",
+    "neves_serre_2005_ejde.pdf",
+    "ruan_1608.01826v1.pdf",
+    "speck_1008.5018v2.pdf",
+    "wong_1607.06846v1.pdf",
+    "yan_1807.04227v4.pdf"
+  ],
+  "local_pdfs_never_redistributed": true,
+  "manual_reading_only": [
+    {
+      "id": "MAN-01",
+      "scope": "Poses the open-neighborhood stability question for finite-energy local plane-wave blow-up data, citing Serre [32], Brenier [33], and Speck [31].",
+      "source": "M. K.-H. Kiessling, Phys. Rev. D 100, 065012 (2019), arXiv:1907.11239v4, Sec. III.B.2 (p. 6 PNG inspected)"
+    },
+    {
+      "id": "MAN-02",
+      "scope": "Weighted Sobolev norm H^N_delta, local existence, continuation principle, and small-data global stability of trivial solution.",
+      "source": "J. Speck, J. Math. Phys. 53, 083703 (2012), arXiv:1008.5018v2, Def. 9.1.1 (p. 55) & Prop. 13.0.4 (p. 67 PNGs inspected)"
+    },
+    {
+      "id": "MAN-03",
+      "scope": "Proposition 2.1 (momentum law), Theorem 2.2 (strictly convex entropy S), and eqs. (15)-(23) (1D Chaplygin + 6x6 linear symmetric decoupling).",
+      "source": "Y. Brenier, Arch. Ration. Mech. Anal. 172, 65-91 (2004), preprint pp. 6 & 8 PNGs inspected"
+    },
+    {
+      "id": "MAN-04",
+      "scope": "Ill-posedness / blow-up of smooth solutions for 2x2 totally linearly degenerate systems and incompleteness of BI conservation laws.",
+      "source": "W. Neves & D. Serre, EJDE 2005(124), 1-25 (2005), pp. 1-2 PNGs inspected; QAM 63(2), 343-367 (2005), DOI 10.1090/s0033-569x-05-00964-6"
+    },
+    {
+      "id": "MAN-05",
+      "scope": "Theorem 1: global stability of admissible constant states in augmented Born-Infeld system under small weighted perturbations (does not cover plane-wave blow-up).",
+      "source": "P. Anjolras, J. Hyperbolic Differ. Equ. (Dec 2024), DOI 10.1142/s0219891624500139, arXiv:2310.05152v2 pp. 1-2 PNGs inspected"
+    },
+    {
+      "id": "MAN-06",
+      "scope": "Global stability of simple planar traveling waves for the membrane equation (d>=3) and 1+1D geometric quasilinear wave analysis.",
+      "source": "L. Abbrescia & W. W. Y. Wong, Forum Math. Pi 8, e13 (2020), DOI 10.1017/fmp.2020.10, arXiv:1903.03553 & arXiv:1912.04692"
+    },
+    {
+      "id": "MAN-07",
+      "scope": "Lyapunov nonlinear stability of explicit self-similar blow-up solutions for the 1+1D scalar Born-Infeld equation strictly inside the backward light cone.",
+      "source": "W. Yan, Nonlinearity 32 (2019), DOI 10.1088/1361-6544/ab34a2, arXiv:1807.04227v4 p. 2 PNG inspected"
+    },
+    {
+      "id": "MAN-08",
+      "scope": "Co-moving gauge preservation for timelike minimal surfaces in axial symmetry.",
+      "source": "W. W. Y. Wong, arXiv:1607.06846v1, eq. (6) and Proposition 7"
+    },
+    {
+      "id": "MAN-09",
+      "scope": "Improved local well-posedness (1/3 derivative gain in d=3) for the Lorentzian timelike minimal surface equation.",
+      "source": "G. Moschidis & I. Rodnianski, arXiv:2504.01244v1, Theorem 1.1"
+    },
+    {
+      "id": "MAN-10",
+      "scope": "Swallowtail/caustic singularity formation for timelike extremal hypersurfaces (context for Polarization I's minimal-surface parent).",
+      "source": "J. Eggers & J. Hoppe, Phys. Lett. B 680, 274-278 (2009), DOI 10.1016/j.physletb.2009.09.005"
+    },
+    {
+      "id": "MAN-11",
+      "scope": "Foundational plane-wave analysis in nonlinear electromagnetism cited by Kiessling [32] (Crossref metadata verified; PDF paywalled).",
+      "source": "D. Serre, Physica D 31, 227-251 (1988), DOI 10.1016/0167-2789(88)90078-4"
+    }
+  ],
+  "manual_reading_only_count": 11
+}

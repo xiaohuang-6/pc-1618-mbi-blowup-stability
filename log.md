@@ -1,0 +1,30 @@
+# PC-1618 Verification & Research Log
+
+Chronological log of work, checks, and caught bugs for OpenRSI Physics Commons problem **PC-1618** (`PC-001618`: *Open-neighborhood stability of finite-time blow-up in source-free Maxwell–Born–Infeld electrodynamics*).
+
+## 2026-12-29 — Literature audit & workspace setup
+- Audited `OpenRSI-Foundation/physics-commons` (`--state all`) and live static page `PC-001618`. Found accepted community solution **`#7788`** (Yixiong Chen, Dec 25, 2026; accepted Dec 27, 2026; commit `6fff2930216e3608c03bcd91ca3df434e2bad76a`). Noted catalogue staleness (`checked: 2026-11-30` vs `#7788` accepted `2026-12-27`, 27 days later -> `AUD-09`).
+- Downloaded 11 primary PDFs outside `repo/` (`kiessling_1907.11239v4.pdf`, `speck_1008.5018v2.pdf`, `brenier_2004.pdf`, `neves_serre_2005_ejde.pdf`, `ruan_1608.01826v1.pdf`, `yan_1807.04227v4.pdf`, `wong_1607.06846v1.pdf`, `abbrescia_1903.03553.pdf`, `abbrescia_1912.04692.pdf`, `anjolras_2310.05152.pdf`, `moschidis_2504.01244v1.pdf`) and visually inspected rendered Ghostscript PNGs of key theorem/equation pages (`Kiessling p. 6`, `Speck pp. 55 & 67`, `Brenier pp. 6 & 8`, `Ruan-Witt-Yin pp. 7 & 8`, `Neves-Serre pp. 1-2`, `Anjolras pp. 1-2`, `Yan p. 2`). Zero PDFs or `.tex` sources are stored in or redistributed by this repository.
+- Crossref-verified publication DOIs live (catching wrong guessed DOIs for Yan 2019, Abbrescia-Wong 2020, Neves-Serre 2005 QAM, and Anjolras Dec 2024 JHDE — corrected to `10.1088/1361-6544/ab34a2`, `10.1017/fmp.2020.10`, `10.1090/s0033-569x-05-00964-6`, `10.1142/s0219891624500139`, and `10.1016/j.physletb.2009.09.005`).
+
+## 2026-12-29 — Caught and fixed bugs during derivation & verification
+1. **Eulerian Jacobian `dx_1 = X_m dm` (Theorems 1–2):** Caught before publication that `||d_z^s dB_1^E(t_K)||_{L^2(dx_1)}` carries an extra `sqrt(X_m)` factor (`~ K^{-1/2}` on the interval contact and `~ K^{-1/4}` on the isolated-contact packet), so the `K^{1/4}` loss of pure `d_z^s dB_1^E` holds in `H^s_{m,y,z}` and Eulerian `L^infty_x`, **not** in Eulerian `L^2_x`. Conversely, `dx_1 = X_m dm <= dm` implies that Theorem 1(1)'s uniform-in-`K` `L^2` bound for normalized `delta U_II` holds in **both** mass coordinates `L^2_m` and physical Eulerian `L^2_x`!
+2. **Theorem 1 `op_rows` scaling (`scripts/prove_theorem_1.py`):** Initial `fwd_col` basis normalized `E(s0) = 1` instead of `||delta U_II(s0)||^2 = E(s0)/K^2 = 1`, missing a factor of `K`; also corrected the exact transfer-matrix dual constant from `C_LG(s0)` to `sqrt(2)*C_0/sqrt(sin s0) = 2.907956` (at `s0=0.25`), arising from `1/G_o(0) = sqrt(2)*G_e(0)`.
+3. **Theorem 2 weighted-energy flux sign (Slurm `64172092`, `RC=1`):** SymPy immediately caught `+ (w_s/w^2) q q_m` instead of `- (w_s/w^2) q q_m` in the integration-by-parts flux identity. Fixed; all 8/8 T2 SymPy residuals then evaluated identically to `"0"`.
+4. **Theorem 3 Polarization I rotation & `||delta U_I||^2` cross term (`scripts/prove_theorem_3.py`):**
+   - Initial rotation sign (`cos m X + sin m psi`) did not decouple `m`; flipping to `X = cos m A + sin m C, psi = -sin m A + cos m C` produced the exact `m`-translation-invariant `3x3` system.
+   - SymPy caught a missing `-2 K sin(s) C R` cross term in `||delta U_I||^2` (coming from `(C - K sin(s) R)^2` in `delta tau^2 + delta D_3^2`) and required `real=True` / imaginary-part handling for `|dD_1|^2` and `|dv_3|^2`.
+   - Initial `pred_lg` compared `|r(0)|/||delta U_I(s0)||/K^{1/4}` against `1/(C_0 sqrt(sin s0)) = 1.965715` instead of `C_0/sqrt(sin s0) = 2.056235` (matched at `K=5120` to `0.014%`!).
+   - **Dynamic audit catch (`AUD-04`, `AUD-05` in Slurm `64173602`):** `dd1_3scalar_replay` omitted the `2/3` Nyquist dealiasing mask on first spectral derivatives `X_m, psi_m, rho_m`, causing exponential Nyquist blow-up (`1e14 / 1e41 / 1e74`) caught immediately by `AUD-04`/`AUD-05`. Adding `dealias` restored exact 4-decimal agreement with `#7788` Table 8.4 (`K=10`: `U*=0.9421`, `R*=0.7031`, `U(2.40)=4.2455`). Also made `AUD-04`/`AUD-05` note strings strictly dynamic based on `flagged`.
+5. **Theorem 4 Kummer parameter sign & unified crossover prefactor (`scripts/prove_theorem_4.py`):**
+   - SymPy verified `a = 1/4 + i*mu` satisfies `Y'' + (4*mu + x^2) Y = 0` identically while `a = 1/4 - i*mu` leaves residual `8*mu` (turned into adversarial tamper test `T28`).
+   - Inspection of `results_t4.json` caught missing `sqrt(w_1 / K)` / inverted `sqrt(sin s0)` in `pred_asympt` for `exact_sine_crossover`; fixed to the exact unified formula `sqrt(w_1 / K) * K^{1/4} * G_e(k_y / sqrt(K))`, matching all five regimes from `k_y = 0` to `k_y = 0.5 K` to `< 0.2%`.
+6. **Theorem 5 & `AUD-11` (`scripts/prove_theorem_5.py`, `scripts/audit_literature.py`):**
+   - Caught Riemann-invariant admissibility bound `|f'|, |g'| <= 1/(2Z)` when constructing generalized `(b1, d1) != (0, 0)` plane blow-up data; fixed `f' = cos(theta_+)/(2Z), u_+ = sin(theta_+)/2` (`max |v1| + Z X_m <= 1`).
+   - Fixed `d1^2 -> d1**2`, removed unused `E_b_scaled` / `t_star_Z_arb`, replaced `M6.charpoly(lam)` assumption quirk with `(M6 - lam*I).det()`, and fixed `AUD-11` typo `(1, sqrt(1.25)) -> (1, 0.5)` (`1 + 1 + 0.25 = 2.25 = 1.5^2`).
+7. **Hygiene & tooling:** `verify.sh` self-pattern leak check split so `grep` does not match itself; `cpp/crosscheck.cpp` upgraded to 4th-order centered FD at `N=1024` for `T2` (`6.38e-4` vs spectral Python).
+
+## Slurm compute jobs
+- `64172092` (`pc1618-compute`, packed into `64173459`): `RC=1` — T1 passed; SymPy caught T2 flux sign bug.
+- `64173602` (`pc1618-compute-v2`, packed into `64173711`): `RC=0` — T1–T5 (57/57 SymPy `"0"`), dynamic audit (caught `AUD-04`/`AUD-05` Nyquist dealiasing bug!), zero-warning C++17 cross-check.
+- `64183688` (`pc1618-t3t4`, packed into `dbgPackF = 64184260`): `RC=0` (19 s on `nid004142`) — T3 `dd1` exact 4-decimal match to `#7788` Table 8.4 (`K=10`: `0.7031/0.9421/4.2455`, `K=20`: `1.2102/0.8180/11.9233`, `K=40`: `1.8678/0.6168/37.4238`), T4 unified crossover law (`< 0.4%` across all 5 regimes at `K=1024`), dynamic audit (`13` calc, `4` flagged, `11` manual), C++17 cross-check passed.

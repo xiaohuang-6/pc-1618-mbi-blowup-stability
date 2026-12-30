@@ -1,0 +1,129 @@
+{
+  "builds_on": "Brenier (2004) eqs. (15)-(23), Kiessling (2019) Sec. III.B.2, and OpenRSI PC-1618 #7788 Theorems 1-2",
+  "numerical": {
+    "flux_integrals": {
+      "gaussian_Q_B": 1.7724538509055192,
+      "odd_gaussian_Q_B": 0.0
+    },
+    "generalized_Z15_blowup": {
+      "Z": 1.5,
+      "b1": 1.0,
+      "d1": 0.5,
+      "max_v1_plus_Z_Xm_10k": 0.9999999976336523,
+      "t_star_Z1_ref": 1.516156969,
+      "t_star_Z_scaled_arb_35": "1.0107713129639884673381818934070536",
+      "t_star_Z_scaled_float": 1.0107713129639884
+    },
+    "interior_H4_1_cutoff_scaling": [
+      {
+        "I4_over_leading": 1.7930923447545088,
+        "I4_squared_k4": 2072862105.909967,
+        "R": 4.0,
+        "doubling_ratio": null,
+        "expected_doubling_ratio": 64.0,
+        "norm_k4": 45528.695411904424
+      },
+      {
+        "I4_over_leading": 1.1553671005284354,
+        "I4_squared_k4": 5470760473928.925,
+        "R": 8.0,
+        "doubling_ratio": 51.373439618249996,
+        "expected_doubling_ratio": 64.0,
+        "norm_k4": 2338965.6846411675
+      },
+      {
+        "I4_over_leading": 1.0366765068733426,
+        "I4_squared_k4": 2.0106242138937344e+16,
+        "R": 16.0,
+        "doubling_ratio": 60.623583465313736,
+        "expected_doubling_ratio": 64.0,
+        "norm_k4": 141796481.4053485
+      },
+      {
+        "I4_over_leading": 1.0090405923668873,
+        "I4_squared_k4": 8.015972847027816e+19,
+        "R": 32.0,
+        "doubling_ratio": 63.14117573070151,
+        "expected_doubling_ratio": 64.0,
+        "norm_k4": 8953196550.41026
+      }
+    ],
+    "mc_generalized_speed_bound": {
+      "max_P1_plus_Z_over_w": 0.9999998866615493,
+      "n_samples": 50000,
+      "saturation_example_val": 0.9999999999999999,
+      "seed": 161805
+    },
+    "nonzero_flux_shell_k0_scaling": [
+      {
+        "R": 4.0,
+        "doubling_ratio": null,
+        "expected_doubling_ratio": 2.8284271247461903,
+        "shell_k0_norm": 64.98026187854171,
+        "shell_k0_sq": 4222.434433803862
+      },
+      {
+        "R": 8.0,
+        "doubling_ratio": 2.800963692311089,
+        "expected_doubling_ratio": 2.8284271247461903,
+        "shell_k0_norm": 182.0073542386617,
+        "shell_k0_sq": 33126.676996957685
+      },
+      {
+        "R": 16.0,
+        "doubling_ratio": 2.8214513548601956,
+        "expected_doubling_ratio": 2.8284271247461903,
+        "shell_k0_norm": 513.5248962111916,
+        "shell_k0_sq": 263707.81902871514
+      },
+      {
+        "R": 32.0,
+        "doubling_ratio": 2.8266761673757657,
+        "expected_doubling_ratio": 2.8284271247461903,
+        "shell_k0_norm": 1451.568585474289,
+        "shell_k0_sq": 2107051.358335828
+      }
+    ]
+  },
+  "sympy_residuals": {
+    "E_b_homogeneity_residual": "0",
+    "H_b_homogeneity_residual": "0",
+    "brenier_6x6_charpoly_residual": "0",
+    "brenier_6x6_symmetry_residual": "0",
+    "interior_H4_1_disk_integrals": {
+      "k=0": {
+        "degree": 4,
+        "exact_poly": "pi*R**4/2 + pi*R**2",
+        "leading_coeff": "pi/2"
+      },
+      "k=1": {
+        "degree": 6,
+        "exact_poly": "pi*R**6/3 + pi*R**4 + pi*R**2",
+        "leading_coeff": "pi/3"
+      },
+      "k=2": {
+        "degree": 8,
+        "exact_poly": "pi*R**8/4 + pi*R**6 + 3*pi*R**4/2 + pi*R**2",
+        "leading_coeff": "pi/4"
+      },
+      "k=3": {
+        "degree": 10,
+        "exact_poly": "pi*R**10/5 + pi*R**8 + 2*pi*R**6 + 2*pi*R**4 + pi*R**2",
+        "leading_coeff": "pi/5"
+      },
+      "k=4": {
+        "degree": 12,
+        "exact_poly": "pi*R**12/6 + pi*R**10 + 5*pi*R**8/2 + 10*pi*R**6/3 + 5*pi*R**4/2 + pi*R**2",
+        "leading_coeff": "pi/6"
+      }
+    },
+    "leading_H4_1_norm_exponent_interior": "R^6 (from k=4: pi/6 * R^12 in squared norm)",
+    "leading_H4_1_norm_exponent_shell_nonzero_flux": "R^(3/2) (from R^3 in squared norm for every k=0..4)",
+    "nonzero_flux_shell_volume_residual": "0",
+    "optical_det_Qperp_residual": "0",
+    "speed_bound_sos_minus_residual": "0",
+    "speed_bound_sos_plus_residual": "0"
+  },
+  "theorem": "Theorem 5",
+  "title": "Generalized longitudinal-field plane blow-up (b1, d1 != 0), b>0 homogeneity, and exact H^4_1(R^3) cutoff-radius scaling"
+}
