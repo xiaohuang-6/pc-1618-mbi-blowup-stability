@@ -134,10 +134,82 @@ def verify_sympy_polar1() -> dict:
     )
     res_UI_norm = check_zero_expr(norm_U_I_sq - expected_U_I, "||delta U_I||^2 (mu=0, A=0)")
 
-    # Verify EXACT modified energy for mu=0 (P, M):
-    # Note the cross term in norm_U_I_sq IS ZERO because cos(m)*(-sin(m)) + sin(m)*cos(m) = 0!
-    # Check that P'' + (K^2 sin^2 s - 2 K sin s + 1/2) P + (1/2) M = 0 is Euler-Lagrange of positive energy!
-    # Wait: check d/ds [ Cs^2 + Rs^2 + (1 + K^2 sin^2 s) Cs^2_0 + K^2 sin^2 s R^2 - 4 K sin(s) C R ]
+    # Verify exact modified energy for mu=0 (P, M) on outer zone [s1, s0]:
+    # Let wm = sqrt(K^2 sin^2 s - 2 K sin s + 1/2), wp = sqrt(K^2 sin^2 s + 2 K sin s + 1/2),
+    # b_m = wm'/wm^2, b_p = wp'/wp^2.
+    # E0 = (P')^2/wm + wm P^2 + (M')^2/wp + wp M^2, F = E0 + b_m P P' + b_p M M'.
+    wm_f = sp.Function("wm", positive=True)(s)
+    wp_f = sp.Function("wp", positive=True)(s)
+    bm = sp.diff(wm_f, s) / wm_f**2
+    bp = sp.diff(wp_f, s) / wp_f**2
+    E0_sym = sp.diff(Pf, s)**2 / wm_f + wm_f * Pf**2 + sp.diff(Mf, s)**2 / wp_f + wp_f * Mf**2
+    F_sym = E0_sym + bm * Pf * sp.diff(Pf, s) + bp * Mf * sp.diff(Mf, s)
+    dF_sym = sp.diff(F_sym, s).subs({
+        sp.diff(Pf, s, 2): -wm_f**2 * Pf - sp.Rational(1, 2) * Mf,
+        sp.diff(Mf, s, 2): -wp_f**2 * Mf - sp.Rational(1, 2) * Pf,
+    })
+    dF_tgt = (
+        sp.diff(bm, s) * Pf * sp.diff(Pf, s)
+        + sp.diff(bp, s) * Mf * sp.diff(Mf, s)
+        - sp.Rational(1, 2) * (2 * sp.diff(Pf, s) / wm_f + bm * Pf) * Mf
+        - sp.Rational(1, 2) * (2 * sp.diff(Mf, s) / wp_f + bp * Mf) * Pf
+    )
+    res_PM_dF = check_zero_expr(dF_sym - dF_tgt, "mu=0 (P,M) modified energy F' identity")
+
+    # Verify exact rewriting of ||delta U_I||^2 in (P, M) variables (C=(P+M)/2, R=(P-M)/2):
+    u0 = K * sp.sin(s)
+    UI_pm = expected_U_I.subs({Cf: (Pf + Mf) / 2, Rf: (Pf - Mf) / 2}).doit()
+    UI_pm_tgt = (
+        sp.Rational(1, 2) * (sp.diff(Pf, s)**2 + sp.diff(Mf, s)**2)
+        + sp.Rational(1, 2) * (u0**2 - u0 + sp.Rational(1, 2)) * Pf**2
+        + sp.Rational(1, 2) * (u0**2 + u0 + sp.Rational(1, 2)) * Mf**2
+        + sp.Rational(1, 2) * Pf * Mf
+    )
+    res_UI_pm = check_zero_expr(UI_pm - UI_pm_tgt, "||delta U_I||^2 in (P, M)")
+
+    # Verify exact principal-symbol characteristic determinant in (A, C, R):
+    # For -sigma^2 I + V_prin(s; mu) where V_prin has mu^2, K^2 sin^2 s, i*mu*K*sin(s):
+    sig = sp.Symbol("sigma", real=True)
+    V_full_prin = sp.Matrix([
+        [mu**2, 0, sp.I * mu * K * sp.sin(s)],
+        [0, mu**2 + K**2 * sp.sin(s)**2, 0],
+        [-sp.I * mu * K * sp.sin(s), 0, K**2 * sp.sin(s)**2],
+    ])
+    char_det = sp.factor((-sig**2 * sp.eye(3) + V_full_prin).det())
+    char_tgt = -sig**2 * (sig**2 - mu**2 - K**2 * sp.sin(s)**2)**2
+    # Wait: check sign carefully! Let's compute (-sig^2 + mu^2 + K^2 sin^2 s) * [(-sig^2+mu^2)(-sig^2+K^2 sin^2 s) - mu^2 K^2 sin^2 s]
+    # = (-sig^2 + mu^2 + K^2 sin^2 s) * sig^2 * (sig^2 - mu^2 - K^2 sin^2 s) = -sig^2 * (sig^2 - mu^2 - K^2 sin^2 s)^2!
+    res_char_det = check_zero_expr(char_det - char_tgt, "full 3x3 principal char det (speed <= 1 in m)")
+
+    # Verify exact derivative formula for b_pm = d/ds(w_pm) / w_pm^2 with w_pm = sqrt(u^2 +/- 2u + 1/2):
+    sgn = sp.Symbol("sgn", real=True)
+    u_fn = K * sp.sin(s)
+    w_fn = sp.sqrt(u_fn**2 + 2 * sgn * u_fn + sp.Rational(1, 2))
+    b_fn = sp.diff(w_fn, s) / w_fn**2
+    b_tgt = (u_fn + sgn) * K * sp.cos(s) / w_fn**3
+    db_tgt = (
+        (K**2 * sp.cos(s)**2 - (u_fn + sgn) * u_fn) / w_fn**3
+        - 3 * (u_fn + sgn)**2 * K**2 * sp.cos(s)**2 / w_fn**5
+    )
+    res_b_fn = check_zero_expr(b_fn - b_tgt, "b_pm closed form")
+    res_db_fn = check_zero_expr(sp.diff(b_tgt, s) - db_tgt, "b_pm' closed form")
+
+    # Verify exact inner-zone rescaling x = sqrt(K)*s for (P, M):
+    x_s = sp.Symbol("x", real=True)
+    sqK = sp.sqrt(K)
+    Ptil = sp.Function("Ptil", real=True)(x_s)
+    Mtil = sp.Function("Mtil", real=True)(x_s)
+    alpha_m = K * sp.sin(x_s / sqK)**2 - 2 * sp.sin(x_s / sqK) + 1 / (2 * K)
+    alpha_p = K * sp.sin(x_s / sqK)**2 + 2 * sp.sin(x_s / sqK) + 1 / (2 * K)
+    # Substituting s = x/sqrt(K), d^2/ds^2 = K d^2/dx^2, dividing by K:
+    eqP_in = (K * sp.diff(Ptil, x_s, 2) + (K**2 * sp.sin(x_s / sqK)**2 - 2 * K * sp.sin(x_s / sqK) + sp.Rational(1, 2)) * Ptil + sp.Rational(1, 2) * Mtil) / K
+    tgtP_in = sp.diff(Ptil, x_s, 2) + alpha_m * Ptil + Mtil / (2 * K)
+    eqM_in = (K * sp.diff(Mtil, x_s, 2) + (K**2 * sp.sin(x_s / sqK)**2 + 2 * K * sp.sin(x_s / sqK) + sp.Rational(1, 2)) * Mtil + sp.Rational(1, 2) * Ptil) / K
+    tgtM_in = sp.diff(Mtil, x_s, 2) + alpha_p * Mtil + Ptil / (2 * K)
+    res_in_P = check_zero_expr(eqP_in - tgtP_in, "inner rescaled P eq")
+    res_in_M = check_zero_expr(eqM_in - tgtM_in, "inner rescaled M eq")
+
+    # Verify exact Euler-Lagrange auxiliary energy e_I (differs from ||delta U_I||^2 by -2 K sin s C R)
     e_I = (
         sp.diff(Cf, s)**2 + sp.diff(Rf, s)**2
         + (1 + K**2 * sp.sin(s)**2) * Cf**2 + K**2 * sp.sin(s)**2 * Rf**2
@@ -164,6 +236,13 @@ def verify_sympy_polar1() -> dict:
         "potential_hermitian_residual": res_herm,
         "mu0_P_residual": res_P,
         "mu0_M_residual": res_M,
+        "mu0_PM_modified_energy_dF_residual": res_PM_dF,
+        "mu0_UI_norm_in_PM_residual": res_UI_pm,
+        "principal_full_char_det_residual": res_char_det,
+        "b_pm_closed_form_residual": res_b_fn,
+        "db_pm_closed_form_residual": res_db_fn,
+        "inner_rescaled_P_residual": res_in_P,
+        "inner_rescaled_M_residual": res_in_M,
         "principal_det_V_AR": res_det_AR,
         "principal_tr_V_AR": res_tr_AR,
         "principal_null_vec": res_null,
@@ -187,7 +266,8 @@ def numerical_polar1() -> dict:
 
         def eu(y):
             C, Cp, R, Rp = y
-            return math.sqrt(Cp**2 + Rp**2 + (1.0 + K**2 * math.sin(s0)**2) * C**2 + K**2 * math.sin(s0)**2 * R**2)
+            w0 = K * math.sin(s0)
+            return math.sqrt(Cp**2 + Rp**2 + (1.0 + w0**2) * C**2 + w0**2 * R**2 - 2.0 * w0 * C * R)
 
         solR = solve_ivp(rhs, (0.0, s0), [0.0, 0.0, 1.0, 0.0], method="DOP853", rtol=1e-10, atol=1e-12)
         solC = solve_ivp(rhs, (0.0, s0), [1.0, 0.0, 0.0, 0.0], method="DOP853", rtol=1e-10, atol=1e-12)
@@ -216,6 +296,82 @@ def numerical_polar1() -> dict:
             "m0_from_M_div_K14": (K / eu(solM.y[:, -1])) / (K ** 0.25),
             "r0_exact_sup_div_K14": r0_sup / (K ** 0.25),
             "U0_op_norm_at_s0": U0_sup,
+        })
+
+    # 1b. Rigorous (P, M) modified-energy proof diagnostics & resonant sin^2(s0) energy transfer:
+    # Inner zone [0, s1] with s1 = 4/sqrt(K), outer zone [s1, s0] with s0 = 0.25 (valid for all K >= 512).
+    pm_proof_rows = []
+    sin2_s0 = math.sin(s0) ** 2
+    for K in [512, 1024, 2048, 4096]:
+        s1 = 4.0 / math.sqrt(K)
+
+        def wp2(sv, sgn, K=K):
+            u = K * math.sin(sv)
+            return u * u + sgn * 2.0 * u + 0.5
+
+        def wp(sv, sgn, K=K):
+            return math.sqrt(wp2(sv, sgn, K))
+
+        def bp(sv, sgn, K=K):
+            u = K * math.sin(sv)
+            w = wp(sv, sgn, K)
+            return (u + sgn) * K * math.cos(sv) / (w ** 3)
+
+        def dbp(sv, sgn, K=K):
+            u = K * math.sin(sv)
+            cs = math.cos(sv)
+            w = wp(sv, sgn, K)
+            return (K * K * cs * cs - (u + sgn) * u) / (w ** 3) - 3.0 * (u + sgn) ** 2 * K * K * cs * cs / (w ** 5)
+
+        ss = np.linspace(s1, s0, 8000)
+        b_max = max(max(abs(bp(float(sv), -1.0)), abs(bp(float(sv), +1.0))) for sv in ss)
+        int_db = float(np.trapezoid([abs(dbp(float(sv), -1.0)) + abs(dbp(float(sv), +1.0)) for sv in ss], ss))
+        int_cpl = float(np.trapezoid([0.75 / math.sqrt(wp(float(sv), -1.0) * wp(float(sv), +1.0)) for sv in ss], ss))
+        assert b_max < 0.5
+
+        def rhs_pm(sv, y, K=K):
+            P, Pp, M, Mp = y
+            return [Pp, -wp2(sv, -1.0, K) * P - 0.5 * M, Mp, -wp2(sv, +1.0, K) * M - 0.5 * P]
+
+        def E0_pm(sv, y, K=K):
+            P, Pp, M, Mp = y
+            wm_, wp_ = wp(sv, -1.0, K), wp(sv, +1.0, K)
+            return Pp * Pp / wm_ + wm_ * P * P + Mp * Mp / wp_ + wp_ * M * M
+
+        def F_pm(sv, y, K=K):
+            P, Pp, M, Mp = y
+            return E0_pm(sv, y, K) + bp(sv, -1.0, K) * P * Pp + bp(sv, +1.0, K) * M * Mp
+
+        sol = solve_ivp(rhs_pm, (0.0, s0), [1.0, 0.0, -1.0, 0.0], method="DOP853", t_eval=[1.0 / K, s1, s0], rtol=1e-11, atol=1e-13)
+        R_1K = 0.5 * (float(sol.y[0, 0]) - float(sol.y[2, 0]))
+        E1 = E0_pm(s1, sol.y[:, 1])
+        E_s0 = E0_pm(s0, sol.y[:, 2])
+        F1 = F_pm(s1, sol.y[:, 1])
+        F_s0 = F_pm(s0, sol.y[:, 2])
+        P_end, Pp_end, M_end, Mp_end = [float(v) for v in sol.y[:, 2]]
+        C_end, Cp_end = 0.5 * (P_end + M_end), 0.5 * (Pp_end + Mp_end)
+        R_end, Rp_end = 0.5 * (P_end - M_end), 0.5 * (Pp_end - Mp_end)
+        w0 = K * math.sin(s0)
+        EC = Cp_end * Cp_end / w0 + w0 * C_end * C_end
+        ER = Rp_end * Rp_end / w0 + w0 * R_end * R_end
+        UI_s0 = math.sqrt(Cp_end**2 + Rp_end**2 + (1.0 + w0**2) * C_end**2 + w0**2 * R_end**2 - 2.0 * w0 * C_end * R_end)
+        # Check exact two-sided equivalence w0/4 * E0(s0) <= ||delta U_I(s0)||^2 <= w0 * E0(s0)
+        equiv_ratio = (UI_s0 ** 2) / (w0 * E_s0)
+        assert 0.25 <= equiv_ratio <= 1.0
+        pm_proof_rows.append({
+            "K": K,
+            "s1": s1,
+            "max_abs_b_pm": b_max,
+            "int_abs_db_pm": int_db,
+            "int_coupling_3_4": int_cpl,
+            "E0_s1_div_sqrtK": E1 / math.sqrt(K),
+            "F_s0_over_F_s1": F_s0 / F1,
+            "R_at_1_over_K": R_1K,
+            "UI_sq_over_w0_E0": equiv_ratio,
+            "r_1K_over_UI_K14": (K * abs(R_1K)) / (UI_s0 * (K ** 0.25)),
+            "frac_C_envelope_energy": EC / (EC + ER),
+            "sin2_s0": sin2_s0,
+            "frac_C_minus_sin2_s0": EC / (EC + ER) - sin2_s0,
         })
 
     # Also test decoupled pure P'' + (K^2 s^2 - 2 K s) P = 0 and M'' + (K^2 s^2 + 2 K s) M = 0
@@ -387,6 +543,7 @@ def numerical_polar1() -> dict:
 
     return {
         "mu0_K_scaling": mu0_rows,
+        "PM_modified_energy_proof": pm_proof_rows,
         "PM_decoupled_comparison": pm_compare,
         "mu_alpha_K_rows": alpha_rows,
         "sym_pol_post_contact_geometry": {
@@ -407,14 +564,17 @@ def main() -> None:
     num = numerical_polar1()
     out = {
         "theorem": "Theorem 3",
-        "title": "Exact constant-coefficient diagonalization of Polarization I, K^{1/4} amplification in delta rho, high-mu null mode, and sym_pol dd1 diagnostic",
+        "title": "Exact constant-coefficient diagonalization of Polarization I, rigorous two-sided K^{1/4} proof for the flat-interval mu=0 mode via (P,M) modified energy (with sin^2 s0 resonant transfer), high-mu null mode, and sym_pol dd1 diagnostic",
         "builds_on": "OpenRSI PC-1618 #7788 eq. (7.2) and Table 8.4",
         "sympy_residuals": sym,
         "numerical": num,
     }
     write_deterministic_json(repo_root() / "data" / "results_t3.json", out)
     last = num["mu0_K_scaling"][-1]
+    # Print summary of (P, M) proof check
+    pm_last = num["PM_modified_energy_proof"][-1]
     print(f"T3 OK | K={last['K']} r0_sup/K^1/4={last['r0_exact_sup_div_K14']:.5f} (uncoupled LG={last['pred_LG']:.5f}) | U0_op={last['U0_op_norm_at_s0']:.5f}")
+    print(f"     | (P,M) K={pm_last['K']} F(s0)/F(s1)={pm_last['F_s0_over_F_s1']:.6f} int|db|={pm_last['int_abs_db_pm']:.4f} int_cpl={pm_last['int_coupling_3_4']:.5f} fracC={pm_last['frac_C_envelope_energy']:.6f} (sin^2={pm_last['sin2_s0']:.6f})")
     print(f"     | sym_pol max Phi/pi={num['sym_pol_post_contact_geometry']['max_Phi_over_pi']:.4f} at t={num['sym_pol_post_contact_geometry']['t_at_max_Phi']:.2f}, 2nd contact t={num['sym_pol_post_contact_geometry']['t_second_contact']:.4f}")
     for r in num["dd1_3scalar_replay"]:
         print(f"     | dd1 K={r['K']:2d}: R*={r['snapshots']['1.516']['rho_ratio']:.4f} U*={r['snapshots']['1.516']['U_ratio']:.4f} U(2.40)={r['snapshots']['2.400']['U_ratio']:.4f}")

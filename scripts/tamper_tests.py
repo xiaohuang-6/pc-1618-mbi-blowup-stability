@@ -1,4 +1,4 @@
-"""36 adversarial math, code, optimization-flag, hygiene, and manifest tamper tests for PC-1618."""
+"""39 adversarial math, code, optimization-flag, hygiene, and manifest tamper tests for PC-1618."""
 from __future__ import annotations
 
 import json
@@ -184,13 +184,13 @@ def run_all() -> dict:
     expect_rejected("T28", "Reject wrong Kummer sign a = 1/4 - i*mu", _chk_kummer_bad)
     # T29: wrong G(0) constant (missing sqrt(2))
     expect_rejected("T29", "Reject G(0) missing sqrt(2)", lambda: _must_zero(0 if abs(float(mp.sqrt(mp.pi)/mp.gamma(0.75)) - 1.0227656721) < 1e-4 else 1, "T29"))
-    # T30: falsely claiming G(kappa) peaks at kappa = 0
+    # T30: falsely claiming u'(0)=0 slice gain G_e(kappa) <= G_e(0) for all kappa
     def _chk_peak():
         g0 = float(mp.gamma(mp.mpf(1)/4) / (2*mp.sqrt(mp.pi)))
         g_p = float(mp.exp(mp.pi*0.653**2/8) * abs(mp.gamma(mp.mpc(0.25, 0.653**2/4))) / (2*mp.sqrt(mp.pi)))
         if g_p > g0:
-            raise AssertionError(f"G(0.653)={g_p:.6f} > G(0)={g0:.6f}")
-    expect_rejected("T30", "Reject claim that G(kappa) <= G(0) for all kappa", _chk_peak)
+            raise AssertionError(f"G_e(0.653)={g_p:.6f} > G_e(0)={g0:.6f} (even slice only)")
+    expect_rejected("T30", "Reject claim that restricted u'(0)=0 slice gain G_e(kappa) <= G_e(0) for all kappa", _chk_peak)
     # T31: wrong reflection product G_even(1)*G_odd(1) = 1/sqrt(2) (missing exp(-pi))
     def _chk_refl_bad():
         kap = mp.mpf(1)
@@ -217,6 +217,47 @@ def run_all() -> dict:
         if (abs(P1_fake) + Z_fake) / w_fake > 1.0:
             raise AssertionError("Speed bound |P1|+Z <= w violated")
     expect_rejected("T36", "Reject state violating |P1|+Z <= w", _chk_speed_viol)
+    # T37: falsely claiming worst-case supremum 1/G_o(kappa) peaks at kappa_* > 0 (must strictly decrease!)
+    def _chk_inv_go_peak():
+        inv_go_0 = float(mp.sqrt(mp.pi) / mp.gamma(mp.mpf(3)/4))
+        mu_s = mp.mpf("0.6531433086329419")**2 / 4
+        inv_go_s = float(mp.sqrt(mp.pi) * mp.exp(-mp.pi * mu_s / 2) / abs(mp.gamma(mp.mpc(0.75, mu_s))))
+        if inv_go_s < inv_go_0:
+            raise AssertionError(f"1/G_o(kappa_*)={inv_go_s:.6f} < 1/G_o(0)={inv_go_0:.6f}")
+    expect_rejected("T37", "Reject claim that worst-case supremum 1/G_o(kappa) rises above k_y=0 at kappa_*", _chk_inv_go_peak)
+    # T38: wrong coupling sign in T3 (P, M) modified-energy identity F'
+    def _chk_pm_dF_bad():
+        wm_f = sp.Function("wm_f", positive=True)(s)
+        wp_f = sp.Function("wp_f", positive=True)(s)
+        Pf_t = sp.Function("Pf_t", real=True)(s)
+        Mf_t = sp.Function("Mf_t", real=True)(s)
+        bm_t = sp.diff(wm_f, s) / wm_f**2
+        bp_t = sp.diff(wp_f, s) / wp_f**2
+        E0_t = sp.diff(Pf_t, s)**2 / wm_f + wm_f * Pf_t**2 + sp.diff(Mf_t, s)**2 / wp_f + wp_f * Mf_t**2
+        F_t = E0_t + bm_t * Pf_t * sp.diff(Pf_t, s) + bp_t * Mf_t * sp.diff(Mf_t, s)
+        dF_t = sp.diff(F_t, s).subs({
+            sp.diff(Pf_t, s, 2): -wm_f**2 * Pf_t - sp.Rational(1, 2) * Mf_t,
+            sp.diff(Mf_t, s, 2): -wp_f**2 * Mf_t - sp.Rational(1, 2) * Pf_t,
+        })
+        bad_tgt = (
+            sp.diff(bm_t, s) * Pf_t * sp.diff(Pf_t, s)
+            + sp.diff(bp_t, s) * Mf_t * sp.diff(Mf_t, s)
+            + sp.Rational(1, 2) * (2 * sp.diff(Pf_t, s) / wm_f + bm_t * Pf_t) * Mf_t
+            - sp.Rational(1, 2) * (2 * sp.diff(Mf_t, s) / wp_f + bp_t * Mf_t) * Pf_t
+        )
+        _must_zero(dF_t - bad_tgt, "T38")
+    expect_rejected("T38", "Reject flipped coupling sign in T3 (P,M) modified-energy F'", _chk_pm_dF_bad)
+    # T39: wrong sign in T3 principal-symbol characteristic determinant (speed <= 1 in m)
+    def _chk_char_bad():
+        sig_t = sp.Symbol("sig_t", real=True)
+        Vp = sp.Matrix([
+            [mu**2, 0, sp.I * mu * K * sp.sin(s)],
+            [0, mu**2 + K**2 * sp.sin(s)**2, 0],
+            [-sp.I * mu * K * sp.sin(s), 0, K**2 * sp.sin(s)**2],
+        ])
+        bad_det = -sig_t**2 * (sig_t**2 - mu**2 + K**2 * sp.sin(s)**2)**2
+        _must_zero((-sig_t**2 * sp.eye(3) + Vp).det() - bad_det, "T39")
+    expect_rejected("T39", "Reject wrong sign in T3 principal-symbol char det", _chk_char_bad)
 
     out = {
         "total_tests": len(results),
@@ -224,7 +265,7 @@ def run_all() -> dict:
         "all_rejected": all(r["rejected"] for r in results),
         "tests": results,
     }
-    assert out["total_tests"] == 36 and out["all_rejected"]
+    assert out["total_tests"] == 39 and out["all_rejected"]
     write_deterministic_json(root / "data" / "tamper_report.json", out)
     print(f"TAMPER OK | {out['rejected_count']}/{out['total_tests']} adversarial tests rejected")
 

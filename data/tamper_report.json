@@ -1,6 +1,6 @@
 {
   "all_rejected": true,
-  "rejected_count": 36,
+  "rejected_count": 39,
   "tests": [
     {
       "description": "Refuse optimization flag ['-O', 'scripts/prove_theorem_1.py'] {}",
@@ -52,7 +52,7 @@
     },
     {
       "description": "Manifest rejects 1-char edit to proof.md",
-      "detail": "ValueError: AssertionError: Manifest mismatch on proof.md: got (11dd812b9b226cae7875604c81c5d3d171a1e238c5693887",
+      "detail": "ValueError: AssertionError: Manifest mismatch on proof.md: got (fc0968c1dac4945c54a14109712f80857fe99470f74be6cc",
       "id": "T09",
       "rejected": true
     },
@@ -70,7 +70,7 @@
     },
     {
       "description": "Manifest rejects zeroed SHA-256 digest",
-      "detail": "ValueError: AssertionError: Manifest mismatch on README.md: got (880e9efdaf5befba0d4d300e59becfc7e1669f97a49a897",
+      "detail": "ValueError: AssertionError: Manifest mismatch on README.md: got (f5153eb5e0b02fdbd6d3ade1570fb877d3832e62e95ae31",
       "id": "T12",
       "rejected": true
     },
@@ -177,8 +177,8 @@
       "rejected": true
     },
     {
-      "description": "Reject claim that G(kappa) <= G(0) for all kappa",
-      "detail": "AssertionError: G(0.653)=1.104776 > G(0)=1.022766",
+      "description": "Reject claim that restricted u'(0)=0 slice gain G_e(kappa) <= G_e(0) for all kappa",
+      "detail": "AssertionError: G_e(0.653)=1.104776 > G_e(0)=1.022766 (even slice only)",
       "id": "T30",
       "rejected": true
     },
@@ -217,7 +217,25 @@
       "detail": "AssertionError: Speed bound |P1|+Z <= w violated",
       "id": "T36",
       "rejected": true
+    },
+    {
+      "description": "Reject claim that worst-case supremum 1/G_o(kappa) rises above k_y=0 at kappa_*",
+      "detail": "AssertionError: 1/G_o(kappa_*)=1.240991 < 1/G_o(0)=1.446409",
+      "id": "T37",
+      "rejected": true
+    },
+    {
+      "description": "Reject flipped coupling sign in T3 (P,M) modified-energy F'",
+      "detail": "AssertionError: Nonzero residual in T38: (-Pf_t(s)*Derivative(wm_f(s), s) - 2*wm_f(s)*Derivative(Pf_t(s), s))*Mf_t(s",
+      "id": "T38",
+      "rejected": true
+    },
+    {
+      "description": "Reject wrong sign in T3 principal-symbol char det",
+      "detail": "AssertionError: Nonzero residual in T39: 4*K**2*sig_t**2*(-mu**2 + sig_t**2)*sin(s)**2",
+      "id": "T39",
+      "rejected": true
     }
   ],
-  "total_tests": 36
+  "total_tests": 39
 }

@@ -1,6 +1,9 @@
-"""Theorem 4: Full 3D (k_y, K) 14-variable constrained linearization, exact Kummer-Weber
-parabolic-cylinder representation, closed-form universal transverse gain law G(kappa),
-unique non-monotonic enhancement peak at kappa_* = 0.6531433..., and fixed-angle stabilization.
+"""Theorem 4: Full 3D (k_y, K) 14-variable cross-sector coupling, plus exact Kummer-Weber
+analysis of the scalar transverse-momentum model ODE u'' + (k_y^2 + K^2 s^2) u = 0 ONLY
+(no conclusion about K^{1/4} growth or boundedness for the coupled k_y != 0 MBI PDE).
+For the scalar Weber model, the worst-case supremum over ALL solutions is 1/G_o(kappa),
+which decreases strictly monotonically for all kappa >= 0; G_e(kappa) applies only to the
+restricted slice u'(0) = 0 at contact.
 """
 from __future__ import annotations
 
@@ -202,17 +205,45 @@ def arb_parabolic_cylinder_gain() -> dict:
     d2logG = -mp.re(mp.polygamma(1, mp.mpc(mp.mpf(1) / 4, mu_star)))
     assert float(d2logG) < 0
 
-    # Also check monotonicity of G_odd(kappa):
+    # Check monotonicity of 1/G_o(kappa) rigorously via exact digamma series + reflection:
+    # For ALL mu > 0:
+    #   Im psi(3/4 + i*mu) = sum_{n=0}^inf mu/((n+3/4)^2 + mu^2)
+    #                      < sum_{n=0}^inf mu/((n+1/2)^2 + mu^2)
+    #                      = Im psi(1/2 + i*mu) = (pi/2)*tanh(pi*mu) < pi/2.
+    # Therefore d/dmu ln(1/G_o) = Im psi(3/4 + i*mu) - pi/2 < -pi/(exp(2*pi*mu) + 1) < 0 strictly!
     dlogG_odd_01 = float(mp.pi / 2 - mp.im(mp.digamma(mp.mpc(mp.mpf(3) / 4, mp.mpf("0.1")))))
     dlogG_odd_1 = float(mp.pi / 2 - mp.im(mp.digamma(mp.mpc(mp.mpf(3) / 4, mp.mpf("1.0")))))
     dlogG_odd_10 = float(mp.pi / 2 - mp.im(mp.digamma(mp.mpc(mp.mpf(3) / 4, mp.mpf("10.0")))))
+    monotonicity_check = []
+    for mu_s in ["0.001", "0.01", "0.05", "0.1", "0.25", "0.5", "1.0", "2.0", "5.0", "10.0"]:
+        mu_v = mp.mpf(mu_s)
+        im34 = mp.im(mp.digamma(mp.mpc(mp.mpf(3) / 4, mu_v)))
+        im12 = mp.im(mp.digamma(mp.mpc(mp.mpf(1) / 2, mu_v)))
+        tanh_val = (mp.pi / 2) * mp.tanh(mp.pi * mu_v)
+        refl_err = float(abs(im12 - tanh_val))
+        dln_inv_Go = float(im34 - mp.pi / 2)
+        upper_bnd = float(-mp.pi / (mp.exp(2 * mp.pi * mu_v) + 1))
+        assert refl_err < 1e-70
+        assert im34 < im12 < mp.pi / 2
+        assert im34 - mp.pi / 2 < -mp.pi / (mp.exp(2 * mp.pi * mu_v) + 1) < 0
+        monotonicity_check.append({
+            "mu": float(mu_v),
+            "kappa": float(2 * mp.sqrt(mu_v)),
+            "inv_G_odd": float(1 / G_odd_mp(2 * mp.sqrt(mu_v))),
+            "dln_inv_G_odd_dmu": dln_inv_Go,
+            "strict_upper_bound": upper_bnd,
+            "im_psi_half_refl_err": refl_err,
+        })
+    inv_G0_odd_arb = flint.arb(1) / G0_odd_arb
+    assert float(abs(inv_G0_odd_arb - flint.arb(2).sqrt() * G0_arb)) < 1e-75
 
     # Check exact Euler reflection identity linking G_even(kappa) and G_odd(kappa) for ALL kappa!
     # Gamma(1/4 + i*mu) * Gamma(3/4 - i*mu) = pi / sin(pi*(1/4 + i*mu))
     # |sin(pi/4 + i*pi*mu)|^2 = (cosh(2*pi*mu) - cos(pi/2))/2 = cosh(2*pi*mu)/2!
-    # Therefore G_even(kappa) * G_odd(kappa) = exp(pi*mu) * (pi / sqrt(cosh(2*pi*mu)/2)) / (2*pi)
-    # = exp(pi*mu) / sqrt(2 * cosh(2*pi*mu)) = 1 / sqrt(1 + exp(-4*pi*mu)) = 1 / sqrt(1 + exp(-pi*kappa^2))!
-    # WHOA!! CHECK THAT IDENTITY!
+    # Therefore G_even(kappa) * G_odd(kappa) = exp(pi*mu) / sqrt(2 * cosh(2*pi*mu)) = 1 / sqrt(1 + exp(-pi*kappa^2))!
+    # Equivalently, worst-case supremum over ALL solutions Y of Y''+(kappa^2+x^2)Y=0 is:
+    #   sup_{Y != 0} |Y(0)| / sqrt(E_ad[Y]) = sqrt(E_ad[Y_o]) = 1/G_odd(kappa) = G_even(kappa)*sqrt(1 + exp(-pi*kappa^2)),
+    # while G_even(kappa) is the gain ONLY for the restricted slice Y'(0) = 0!
     refl_table = []
     for kap_s in ["0", "0.3", "0.5", "0.653143308632941875", "1.0", "1.5", "2.0", "3.0", "5.0"]:
         kap = mp.mpf(kap_s)
@@ -220,38 +251,56 @@ def arb_parabolic_cylinder_gain() -> dict:
         go = G_odd_mp(kap)
         rhs = 1 / mp.sqrt(1 + mp.exp(-mp.pi * kap * kap))
         err = float(abs(ge * go - rhs))
+        slice_factor = float(1 / mp.sqrt(1 + mp.exp(-mp.pi * kap * kap)))
+        inv_go = float(1 / go)
+        inv_go_err = float(abs(1 / go - ge * mp.sqrt(1 + mp.exp(-mp.pi * kap * kap))))
         assert err < 1e-70, f"Wronskian-reflection identity failed at kap={kap_s}: {err}"
+        assert inv_go_err < 1e-70
         refl_table.append({
             "kappa": float(kap),
             "G_even": float(ge),
             "G_odd": float(go),
+            "worst_case_sup_1_over_G_odd": inv_go,
+            "even_slice_factor": slice_factor,
             "product_err": err,
-            "G_op_approx": float(mp.sqrt(ge * ge + go * go)),
         })
 
-    # Verify G_even(kappa) and G_odd(kappa) directly against high-accuracy ODE integration at x_max=30
+    # Verify G_even(kappa), G_odd(kappa), and exact worst-case sup |Y(0)|/sqrt(E_ad[Y]) = 1/G_odd(kappa)
+    # directly via the 2x2 Wronskian matrix at x_max = 30:
+    # For Y = a Y_e + b Y_o, E_ad[Y] = v^T M v, M = [a_e, a_o]^T [a_e, a_o] (gram in (omega^{-1/2}Y', omega^{1/2}Y)),
+    # and sup |e_1^T v| / sqrt(v^T M v) = sqrt((M^{-1})_{11}) = sqrt(M_{22} / det M) = sqrt(E_ad[Y_o]) = 1/G_odd(kappa)!
     ode_check = []
     for kap in [0.0, 0.5, float(kap_star), 1.0, 2.0, 3.0]:
         sol_e = solve_ivp(lambda x, y, kap=kap: [y[1], -(kap**2 + x**2) * y[0]], (0.0, 30.0), [1.0, 0.0], method="DOP853", rtol=1e-11, atol=1e-13)
         sol_o = solve_ivp(lambda x, y, kap=kap: [y[1], -(kap**2 + x**2) * y[0]], (0.0, 30.0), [0.0, 1.0], method="DOP853", rtol=1e-11, atol=1e-13)
         w_end = math.sqrt(kap**2 + 30.0**2)
-        ge_num = 1.0 / math.sqrt(sol_e.y[1, -1] ** 2 / w_end + w_end * sol_e.y[0, -1] ** 2)
-        go_num = 1.0 / math.sqrt(sol_o.y[1, -1] ** 2 / w_end + w_end * sol_o.y[0, -1] ** 2)
+        ve = np.array([sol_e.y[1, -1] / math.sqrt(w_end), math.sqrt(w_end) * sol_e.y[0, -1]])
+        vo = np.array([sol_o.y[1, -1] / math.sqrt(w_end), math.sqrt(w_end) * sol_o.y[0, -1]])
+        wronskian = float(sol_e.y[0, -1] * sol_o.y[1, -1] - sol_e.y[1, -1] * sol_o.y[0, -1])
+        assert abs(wronskian - 1.0) < 1e-9
+        M_gram = np.array([[float(ve @ ve), float(ve @ vo)], [float(ve @ vo), float(vo @ vo)]])
+        sup_all_ode = math.sqrt(float(np.linalg.inv(M_gram)[0, 0]))
+        ge_num = 1.0 / math.sqrt(float(ve @ ve))
+        go_num = 1.0 / math.sqrt(float(vo @ vo))
         ge_ex = float(G_even_mp(mp.mpf(kap)))
         go_ex = float(G_odd_mp(mp.mpf(kap)))
-        # Exact Wronskian transfer-matrix operator norm (for K^{1/4} scaling of Y(0)):
-        # Notice G_even is exact sup over unit E_ad(inf) of |Y(0)|!
+        inv_go_ex = 1.0 / go_ex
         ode_check.append({
             "kappa": kap,
+            "wronskian_err": wronskian - 1.0,
             "G_even_exact": ge_ex,
             "G_even_ode": ge_num,
             "G_even_rel_err": (ge_num - ge_ex) / ge_ex,
             "G_odd_exact": go_ex,
             "G_odd_ode": go_num,
             "G_odd_rel_err": (go_num - go_ex) / go_ex,
+            "worst_case_sup_exact_1_over_G_odd": inv_go_ex,
+            "worst_case_sup_ode": sup_all_ode,
+            "worst_case_sup_rel_err": (sup_all_ode - inv_go_ex) / inv_go_ex,
         })
 
-    # Verify exact Arb large-kappa Stirling asymptotics G_even(kappa) ~ kappa^{-1/2}, G_odd(kappa) ~ kappa^{-1/2}
+    # Verify exact Arb large-kappa Stirling asymptotics:
+    # G_even(kappa) ~ kappa^{-1/2}, G_odd(kappa) ~ kappa^{+1/2}, so worst-case 1/G_odd(kappa) ~ kappa^{-1/2}!
     stirling_check = []
     for kap in [4.0, 8.0, 16.0]:
         ge = float(G_even_mp(mp.mpf(kap)))
@@ -259,10 +308,12 @@ def arb_parabolic_cylinder_gain() -> dict:
         stirling_check.append({
             "kappa": kap,
             "sqrt_kap_G_even": math.sqrt(kap) * ge,
-            "sqrt_kap_G_odd": math.sqrt(kap) * go,
+            "G_odd_div_sqrt_kap": go / math.sqrt(kap),
+            "sqrt_kap_inv_G_odd": math.sqrt(kap) / go,
         })
 
-    # Full-interval exact-sine crossover: u'' + (k_y^2 cos^2(Psi0) + K^2 sin^2(s)) u = 0
+    # Scalar model-ODE exact-sine crossover: u'' + (k_y^2 + K^2 sin^2(s)) u = 0 (MODEL ODE ONLY, not coupled MBI PDE!)
+    # Record BOTH the u'(0)=0 slice gain (predicted by G_e) AND the worst-case sup over all solutions (predicted by 1/G_o).
     s0 = 0.25
     crossover_rows = []
     for K in [64, 256, 1024]:
@@ -273,7 +324,7 @@ def arb_parabolic_cylinder_gain() -> dict:
             ("ky=K^(3/4)", K ** 0.75),
             ("ky=0.5*K", 0.5 * K),
         ]:
-            sol = solve_ivp(
+            sol_e = solve_ivp(
                 lambda s, y, ky=ky, K=K: [y[1], -(ky**2 + (K * math.sin(s)) ** 2) * y[0]],
                 (0.0, s0),
                 [1.0, 0.0],
@@ -281,28 +332,49 @@ def arb_parabolic_cylinder_gain() -> dict:
                 rtol=1e-11,
                 atol=1e-13,
             )
-            u, up = float(sol.y[0, -1]), float(sol.y[1, -1])
+            sol_o = solve_ivp(
+                lambda s, y, ky=ky, K=K: [y[1], -(ky**2 + (K * math.sin(s)) ** 2) * y[0]],
+                (0.0, s0),
+                [0.0, 1.0],
+                method="DOP853",
+                rtol=1e-11,
+                atol=1e-13,
+            )
             w1 = math.sqrt(ky**2 + (K * math.sin(s0)) ** 2)
-            # Ratio |u(0)| / (sqrt(E(s0))/w1)
-            gain = w1 / math.sqrt(up**2 + w1**2 * u**2)
+            ue, uep = float(sol_e.y[0, -1]), float(sol_e.y[1, -1])
+            uo, uop = float(sol_o.y[0, -1]), float(sol_o.y[1, -1])
+            # u'(0)=0 slice ratio |u(0)| / (sqrt(E(s0))/w1)
+            gain_even_slice = w1 / math.sqrt(uep**2 + w1**2 * ue**2)
+            # Worst-case sup over ALL solutions: by Cauchy-Schwarz on u(0) = W[u, u_o] = (w1 u)(u_o'/w1) - u' u_o,
+            #   sup |u(0)| / (sqrt(E(s0))/w1) = sqrt(u_o'(s0)^2 + w1^2 u_o(s0)^2)
+            gain_all_sup = math.sqrt(uop**2 + w1**2 * uo**2)
             kap = ky / math.sqrt(K)
-            # Unified WKB + parabolic-cylinder law across ALL regimes ky in [0, alpha*K]:
-            #   gain ~ (w1 / K)^(1/2) * K^(1/4) * G_even(ky / sqrt(K))
-            pred_asympt = math.sqrt(w1 / K) * (K ** 0.25) * float(G_even_mp(mp.mpf(kap)))
+            # Unified WKB + Weber model-ODE laws:
+            #   even slice (u'(0)=0): sqrt(w1/K) * K^(1/4) * G_even(kappa)
+            #   all solutions sup:    sqrt(w1/K) * K^(1/4) / G_odd(kappa)
+            pred_even = math.sqrt(w1 / K) * (K ** 0.25) * float(G_even_mp(mp.mpf(kap)))
+            pred_all = math.sqrt(w1 / K) * (K ** 0.25) / float(G_odd_mp(mp.mpf(kap)))
+            if K == 1024:
+                assert abs(gain_even_slice / pred_even - 1.0) < 0.01
+                assert abs(gain_all_sup / pred_all - 1.0) < 0.01
             crossover_rows.append({
                 "K": K,
                 "regime": regime,
                 "ky": ky,
                 "kappa": kap,
-                "gain": gain,
-                "gain_div_K14": gain / (K ** 0.25),
-                "pred_asympt_G": pred_asympt,
-                "rel_to_pred": gain / pred_asympt - 1.0,
+                "gain": gain_even_slice,
+                "gain_div_K14": gain_even_slice / (K ** 0.25),
+                "pred_asympt_G": pred_even,
+                "rel_to_pred": gain_even_slice / pred_even - 1.0,
+                "worst_case_sup_all_sols": gain_all_sup,
+                "pred_worst_case_1_over_G_odd": pred_all,
+                "worst_case_rel_to_pred": gain_all_sup / pred_all - 1.0,
             })
 
     return {
         "G0_even_arb_40": G0_arb.str(40, radius=False),
         "G0_odd_arb_40": G0_odd_arb.str(40, radius=False),
+        "inv_G0_odd_arb_40": inv_G0_odd_arb.str(40, radius=False),
         "G0_product_err": prod_0_err,
         "mu_star_mp_35": mp.nstr(mu_star, 35),
         "kappa_star_mp_35": mp.nstr(kap_star, 35),
@@ -312,6 +384,7 @@ def arb_parabolic_cylinder_gain() -> dict:
         "enhancement_pct": float((ratio_peak - 1) * 100),
         "d2logG_at_mu_star": float(d2logG),
         "dlogG_odd_samples": {"mu=0.1": dlogG_odd_01, "mu=1.0": dlogG_odd_1, "mu=10.0": dlogG_odd_10},
+        "inv_G_odd_monotonicity_proof_samples": monotonicity_check,
         "reflection_product_table": refl_table,
         "ode_vs_exact_kummer": ode_check,
         "stirling_large_kappa": stirling_check,
@@ -324,15 +397,16 @@ def main() -> None:
     arb = arb_parabolic_cylinder_gain()
     out = {
         "theorem": "Theorem 4",
-        "title": "Full 3D (k_y, K) coupling structure, exact Kummer-Weber parabolic-cylinder universal gain G(kappa), non-monotonic peak at kappa_* = 0.6531433, and fixed-angle stabilization",
+        "title": "Full 3D (k_y, K) cross-sector coupling and scalar Weber model-ODE analysis: strictly decreasing worst-case supremum 1/G_o(kappa) vs restricted u'(0)=0 slice gain G_e(kappa) (model ODE only, no coupled MBI PDE conclusion)",
+        "model_ode_scope": "Parts (2)-(4) apply strictly to the scalar model ODE u'' + (k_y^2 + K^2 s^2) u = 0 (and exact-sine analogue u'' + (k_y^2 + K^2 sin^2 s) u = 0). No conclusion is drawn about K^{1/4} growth or uniform boundedness for the full coupled k_y != 0 linearized Maxwell-Born-Infeld PDE.",
         "builds_on": "OpenRSI PC-1618 #7788 eq. (5.6), (5.10), Theorem 5(3), and Ruan-Witt-Yin (arXiv:1608.01826v1, m=2)",
         "sympy_residuals": sym,
         "arb_and_numerical": arb,
     }
     write_deterministic_json(repo_root() / "data" / "results_t4.json", out)
     print(
-        f"T4 OK | kappa_*={arb['kappa_star_mp_35'][:12]} | G(kappa_*)={arb['G_even_star_mp_35'][:12]} "
-        f"vs G(0)={arb['G_even_0_mp_35'][:12]} (+{arb['enhancement_pct']:.4f}%) | "
+        f"T4 OK | 1/G_o(0)={arb['inv_G0_odd_arb_40'][:12]} (strictly decreasing) | "
+        f"slice u'(0)=0: G_e(kappa_*)={arb['G_even_star_mp_35'][:12]} vs G_e(0)={arb['G_even_0_mp_35'][:12]} (+{arb['enhancement_pct']:.4f}%) | "
         f"Ay cross factors cos(Psi)={sym['Ay_I_II_cross_block_factors_cosPsi']}"
     )
 

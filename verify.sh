@@ -18,6 +18,9 @@ export PYTHONDONTWRITEBYTECODE=1
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
+export BLIS_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export FLINT_NUM_THREADS=1
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -38,7 +41,7 @@ python3 -B scripts/compare_cpp.py
 echo "=== [4/8] Manifest SHA-256 verification ==="
 python3 -B scripts/build_manifest.py --verify
 
-echo "=== [5/8] 36 adversarial tamper tests ==="
+echo "=== [5/8] 39 adversarial tamper tests ==="
 python3 -B scripts/tamper_tests.py
 
 echo "=== [6/8] Re-checking manifest (tamper_report.json unchanged) ==="

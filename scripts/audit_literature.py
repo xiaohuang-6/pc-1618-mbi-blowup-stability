@@ -158,17 +158,19 @@ def run_audit() -> dict:
         "Exact 1/4, verified against Kummer-Bessel multiplier V_0 in eq. (2.5) to < 1e-65 in Theorem 1.",
     )
 
-    # AUD-07: Non-monotonic peak of G(kappa) vs k_y = 0 value G(0) (Theorem 4)
+    # AUD-07: Restricted u'(0)=0 slice peak G_e(kappa_*) vs worst-case supremum 1/G_o(kappa) (Theorem 4, model ODE only)
     g0 = float(t4["arb_and_numerical"]["G_even_0_mp_35"])
     gstar = float(t4["arb_and_numerical"]["G_even_star_mp_35"])
+    inv_go0 = float(t4["arb_and_numerical"]["inv_G0_odd_arb_40"])
+    inv_go_star = [r["worst_case_sup_1_over_G_odd"] for r in t4["arb_and_numerical"]["reflection_product_table"] if abs(r["kappa"] - 0.6531433086329419) < 1e-6][0]
     add_calc(
         "AUD-07",
-        "Theorem 4 vs #7788 Theorem 5(3d) (k_y = 0 baseline)",
-        "Does G(kappa) peak strictly at k_y = 0?",
+        "Theorem 4 scalar Weber model ODE vs #7788 Theorem 5(3d) (k_y = 0 baseline)",
+        "Restricted u'(0)=0 slice gain G_e(kappa_*) vs G_e(0) (worst-case sup 1/G_o strictly decreases!)",
         g0,
         gstar,
         0.01,
-        "FLAGGED: G(kappa) is NOT maximized at k_y=0! Unique peak at kappa_*=0.6531433 reaches G=1.104776 (+8.0185% above G(0)=1.022766).",
+        f"FLAGGED (restricted slice ONLY): for u'(0)=0 at contact, G_e(kappa_*=0.6531433)=1.104776 (+8.0185% above G_e(0)=1.022766). Over ALL solutions of the scalar Weber model, sup |Y(0)|/sqrt(E_ad) = 1/G_o(kappa) decreases strictly from {inv_go0:.6f} at kappa=0 ({inv_go_star:.6f} at kappa_*), so k_y != 0 does NOT raise the worst-case peak above k_y=0. Model ODE only (no coupled MBI PDE conclusion).",
     )
 
     # AUD-08: Exact-sine vs quadratic model LG amplitude at s0 = 1/8 (Theorem 1)
@@ -237,16 +239,16 @@ def run_audit() -> dict:
         "Matches to 6 decimals.",
     )
 
-    # AUD-13: Unified T4 crossover formula vs exact-sine ODE at K=1024, ky=0.5*K
+    # AUD-13: Unified T4 scalar model-ODE crossover formula vs exact-sine scalar ODE at K=1024, ky=0.5*K
     cr_1024 = [r for r in t4["arb_and_numerical"]["exact_sine_crossover"] if r["K"] == 1024 and r["regime"] == "ky=0.5*K"][0]
     add_calc(
         "AUD-13",
-        "Theorem 4 unified WKB + parabolic-cylinder law (K=1024, ky=0.5*K)",
-        "Exact-sine ODE gain vs sqrt(w1/K)*K^(1/4)*G_e(ky/sqrt(K))",
+        "Theorem 4 scalar model-ODE WKB + Weber law (K=1024, ky=0.5*K; model ODE only)",
+        "Exact-sine scalar model ODE (u'(0)=0 slice) gain vs sqrt(w1/K)*K^(1/4)*G_e(ky/sqrt(K))",
         cr_1024["pred_asympt_G"],
         cr_1024["gain"],
         5e-3,
-        "Fixed-angle transverse mode stabilizes to O(1) (~1.056) matching unified parabolic-cylinder formula to <0.1%.",
+        "Scalar model ODE ONLY (no conclusion for the full coupled k_y != 0 linearized MBI PDE): even-slice gain equals ~1.056 matching formula to <0.1%; worst-case sup 1/G_o decreases monotonically.",
     )
 
     manual_only = [

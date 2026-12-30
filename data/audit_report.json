@@ -68,14 +68,14 @@
       "tolerance": 1e-12
     },
     {
-      "claim": "Does G(kappa) peak strictly at k_y = 0?",
+      "claim": "Restricted u'(0)=0 slice gain G_e(kappa_*) vs G_e(0) (worst-case sup 1/G_o strictly decreases!)",
       "computed_value": 1.1047761323950924,
       "flagged": true,
       "id": "AUD-07",
-      "note": "FLAGGED: G(kappa) is NOT maximized at k_y=0! Unique peak at kappa_*=0.6531433 reaches G=1.104776 (+8.0185% above G(0)=1.022766).",
+      "note": "FLAGGED (restricted slice ONLY): for u'(0)=0 at contact, G_e(kappa_*=0.6531433)=1.104776 (+8.0185% above G_e(0)=1.022766). Over ALL solutions of the scalar Weber model, sup |Y(0)|/sqrt(E_ad) = 1/G_o(kappa) decreases strictly from 1.446409 at kappa=0 (1.240991 at kappa_*), so k_y != 0 does NOT raise the worst-case peak above k_y=0. Model ODE only (no coupled MBI PDE conclusion).",
       "printed_or_quoted_value": 1.0227656721131686,
       "relative_difference": 0.08018499497786176,
-      "source": "Theorem 4 vs #7788 Theorem 5(3d) (k_y = 0 baseline)",
+      "source": "Theorem 4 scalar Weber model ODE vs #7788 Theorem 5(3d) (k_y = 0 baseline)",
       "tolerance": 0.01
     },
     {
@@ -134,14 +134,14 @@
       "tolerance": 1e-05
     },
     {
-      "claim": "Exact-sine ODE gain vs sqrt(w1/K)*K^(1/4)*G_e(ky/sqrt(K))",
+      "claim": "Exact-sine scalar model ODE (u'(0)=0 slice) gain vs sqrt(w1/K)*K^(1/4)*G_e(ky/sqrt(K))",
       "computed_value": 1.0560099130058516,
       "flagged": false,
       "id": "AUD-13",
-      "note": "Fixed-angle transverse mode stabilizes to O(1) (~1.056) matching unified parabolic-cylinder formula to <0.1%.",
+      "note": "Scalar model ODE ONLY (no conclusion for the full coupled k_y != 0 linearized MBI PDE): even-slice gain equals ~1.056 matching formula to <0.1%; worst-case sup 1/G_o decreases monotonically.",
       "printed_or_quoted_value": 1.0562792908804841,
       "relative_difference": 0.0002550252352367928,
-      "source": "Theorem 4 unified WKB + parabolic-cylinder law (K=1024, ky=0.5*K)",
+      "source": "Theorem 4 scalar model-ODE WKB + Weber law (K=1024, ky=0.5*K; model ODE only)",
       "tolerance": 0.005
     }
   ],

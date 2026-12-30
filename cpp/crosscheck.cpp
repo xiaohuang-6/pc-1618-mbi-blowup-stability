@@ -98,6 +98,26 @@ double parabolic_cyl_G(double kap, double x_max, int steps) {
     return 1.0 / std::sqrt(y.v * y.v / w + w * y.u * y.u);
 }
 
+double parabolic_cyl_inv_G_odd(double kap, double x_max, int steps) {
+    const double h = x_max / static_cast<double>(steps);
+    double x = 0.0;
+    Vec2 y{0.0, 1.0};
+    auto rhs = [kap](double xx, Vec2 yy) -> Vec2 {
+        return {yy.v, -(kap * kap + xx * xx) * yy.u};
+    };
+    for (int i = 0; i < steps; ++i) {
+        const Vec2 k1 = rhs(x, y);
+        const Vec2 k2 = rhs(x + 0.5 * h, {y.u + 0.5 * h * k1.u, y.v + 0.5 * h * k1.v});
+        const Vec2 k3 = rhs(x + 0.5 * h, {y.u + 0.5 * h * k2.u, y.v + 0.5 * h * k2.v});
+        const Vec2 k4 = rhs(x + h, {y.u + h * k3.u, y.v + h * k3.v});
+        y.u += (h / 6.0) * (k1.u + 2.0 * k2.u + 2.0 * k3.u + k4.u);
+        y.v += (h / 6.0) * (k1.v + 2.0 * k2.v + 2.0 * k3.v + k4.v);
+        x += h;
+    }
+    const double w = std::sqrt(kap * kap + x_max * x_max);
+    return std::sqrt(y.v * y.v / w + w * y.u * y.u);
+}
+
 double cinf_bump(double r) {
     const double u = r / 1.5;
     if (std::abs(u) >= 1.0) return 0.0;
@@ -235,18 +255,29 @@ int main() {
     const double t_star_cinf = 1.8 - 1.5 * u_cinf;
     const double t2_gain_40 = t2_fd_backward_gain(40.0, t_star_cinf, 1024);
 
-    // T3: Polarization I (mu = 0) at s0=0.25, K=640
+    // T3: Polarization I (mu = 0) at s0=0.25, K=640 (exact norm incl. -2 w0 C R) and K=1024 (P,M) frac_C
     const double K3 = 640.0;
     const Vec4 y3 = rk4_polar1_mu0(0.0, s0, {0.0, 0.0, 1.0, 0.0}, K3, 40000);
+    const double w3 = K3 * std::sin(s0);
     const double eu3 = std::sqrt(y3.cp * y3.cp + y3.rp * y3.rp +
-                                 (1.0 + (K3 * std::sin(s0)) * (K3 * std::sin(s0))) * y3.c * y3.c +
-                                 (K3 * std::sin(s0)) * (K3 * std::sin(s0)) * y3.r * y3.r);
+                                 (1.0 + w3 * w3) * y3.c * y3.c +
+                                 w3 * w3 * y3.r * y3.r - 2.0 * w3 * y3.c * y3.r);
     const double t3_val = (K3 / eu3) / std::pow(K3, 0.25);
 
-    // T4: Parabolic cylinder G(kappa) at kappa = 0, 0.6531433086329419, 2.0
+    const double K3_pm = 1024.0;
+    const Vec4 y3_pm = rk4_polar1_mu0(0.0, s0, {0.0, 0.0, 1.0, 0.0}, K3_pm, 60000);
+    const double w3_pm = K3_pm * std::sin(s0);
+    const double ec_pm = y3_pm.cp * y3_pm.cp / w3_pm + w3_pm * y3_pm.c * y3_pm.c;
+    const double er_pm = y3_pm.rp * y3_pm.rp / w3_pm + w3_pm * y3_pm.r * y3_pm.r;
+    const double t3_fracC_1024 = ec_pm / (ec_pm + er_pm);
+
+    // T4: Scalar Weber model ODE even slice G_e(kappa) and worst-case sup 1/G_o(kappa)
     const double g0_cpp = parabolic_cyl_G(0.0, 30.0, 120000);
     const double gstar_cpp = parabolic_cyl_G(0.653143308632941875, 30.0, 120000);
     const double g2_cpp = parabolic_cyl_G(2.0, 30.0, 120000);
+    const double inv_go0_cpp = parabolic_cyl_inv_G_odd(0.0, 30.0, 120000);
+    const double inv_gostar_cpp = parabolic_cyl_inv_G_odd(0.653143308632941875, 30.0, 120000);
+    const double inv_go2_cpp = parabolic_cyl_inv_G_odd(2.0, 30.0, 120000);
 
     // T5: Generalized (b1, d1) speed bound MC (50,000 states, fixed seed)
     std::mt19937_64 rng(161805ULL);
@@ -285,9 +316,13 @@ int main() {
               << "  \"T2_t_star_cinf_sym\": " << t_star_cinf << ",\n"
               << "  \"T2_fd_gain_K40\": " << t2_gain_40 << ",\n"
               << "  \"T3_polar1_mu0_K640\": " << t3_val << ",\n"
+              << "  \"T3_fracC_K1024\": " << t3_fracC_1024 << ",\n"
               << "  \"T4_G_0\": " << g0_cpp << ",\n"
               << "  \"T4_G_star\": " << gstar_cpp << ",\n"
               << "  \"T4_G_2\": " << g2_cpp << ",\n"
+              << "  \"T4_inv_Go_0\": " << inv_go0_cpp << ",\n"
+              << "  \"T4_inv_Go_star\": " << inv_gostar_cpp << ",\n"
+              << "  \"T4_inv_Go_2\": " << inv_go2_cpp << ",\n"
               << "  \"T5_max_speed_mc50k\": " << max_spd << ",\n"
               << "  \"T5_I4_norm_R32\": " << std::sqrt(sum_I4) << "\n"
               << "}\n";

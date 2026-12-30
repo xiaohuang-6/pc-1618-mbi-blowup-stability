@@ -27,6 +27,68 @@
         "uncoupled_div_K14": 2.056643824139395
       }
     ],
+    "PM_modified_energy_proof": [
+      {
+        "E0_s1_div_sqrtK": 1.94684682852916,
+        "F_s0_over_F_s1": 0.9985891695685515,
+        "K": 512,
+        "R_at_1_over_K": 0.999999682109068,
+        "UI_sq_over_w0_E0": 0.49967732176990426,
+        "frac_C_envelope_energy": 0.06124871567928582,
+        "frac_C_minus_sin2_s0": 3.9996624472168896e-05,
+        "int_abs_db_pm": 0.06255032528886499,
+        "int_coupling_3_4": 0.0005115460930895125,
+        "max_abs_b_pm": 0.06358124288238776,
+        "r_1K_over_UI_K14": 2.060942103295151,
+        "s1": 0.17677669529663687,
+        "sin2_s0": 0.06120871905481365
+      },
+      {
+        "E0_s1_div_sqrtK": 1.9453679902343306,
+        "F_s0_over_F_s1": 0.9988608548418376,
+        "K": 1024,
+        "R_at_1_over_K": 0.9999999205271721,
+        "UI_sq_over_w0_E0": 0.5000286684777308,
+        "frac_C_envelope_energy": 0.061205359839623025,
+        "frac_C_minus_sin2_s0": -3.3592151906236545e-06,
+        "int_abs_db_pm": 0.09378229948141442,
+        "int_coupling_3_4": 0.0005105630373046081,
+        "max_abs_b_pm": 0.06332744855545061,
+        "r_1K_over_UI_K14": 2.055249544322045,
+        "s1": 0.125,
+        "sin2_s0": 0.06120871905481365
+      },
+      {
+        "E0_s1_div_sqrtK": 1.9445965986193445,
+        "F_s0_over_F_s1": 0.9989261610523179,
+        "K": 2048,
+        "R_at_1_over_K": 0.999999980131787,
+        "UI_sq_over_w0_E0": 0.5001834505029198,
+        "frac_C_envelope_energy": 0.06118625799178945,
+        "frac_C_minus_sin2_s0": -2.246106302419837e-05,
+        "int_abs_db_pm": 0.1093922568089709,
+        "int_coupling_3_4": 0.00038243662703121275,
+        "max_abs_b_pm": 0.06311616467558372,
+        "r_1K_over_UI_K14": 2.0528351773888818,
+        "s1": 0.08838834764831843,
+        "sin2_s0": 0.06120871905481365
+      },
+      {
+        "E0_s1_div_sqrtK": 1.944202780948528,
+        "F_s0_over_F_s1": 0.9989318195293057,
+        "K": 4096,
+        "R_at_1_over_K": 0.9999999950329463,
+        "UI_sq_over_w0_E0": 0.5000650011629171,
+        "frac_C_envelope_energy": 0.061200701406901585,
+        "frac_C_minus_sin2_s0": -8.01764791206333e-06,
+        "int_abs_db_pm": 0.11719632670331323,
+        "int_coupling_3_4": 0.00025473661718026965,
+        "max_abs_b_pm": 0.06295113988515107,
+        "r_1K_over_UI_K14": 2.0549577707315274,
+        "s1": 0.0625,
+        "sin2_s0": 0.06120871905481365
+      }
+    ],
     "dd1_3scalar_replay": [
       {
         "K": 10,
@@ -111,62 +173,62 @@
       {
         "K": 20,
         "U0_op_norm_at_s0": 0.9856239084458847,
-        "c0_from_C_div_K14": 1.9270494741556996,
-        "m0_from_M_div_K14": 2.726777138440748,
-        "p0_from_P_div_K14": 2.7386490950525975,
+        "c0_from_C_div_K14": 1.9605331483677924,
+        "m0_from_M_div_K14": 2.5764734140307164,
+        "p0_from_P_div_K14": 3.0446935235357007,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 2.5284318140147946,
-        "r0_from_R_div_K14": 1.937606381772136
+        "r0_from_R_div_K14": 1.973092165384258
       },
       {
         "K": 80,
         "U0_op_norm_at_s0": 0.6341414746505648,
-        "c0_from_C_div_K14": 2.1431089385345934,
-        "m0_from_M_div_K14": 3.0245167987584654,
-        "p0_from_P_div_K14": 3.0202612189823212,
+        "c0_from_C_div_K14": 2.132076890553594,
+        "m0_from_M_div_K14": 2.989575382489926,
+        "p0_from_P_div_K14": 3.024883643107532,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 3.031555977258933,
-        "r0_from_R_div_K14": 2.1312408398237577
+        "r0_from_R_div_K14": 2.1206143662539176
       },
       {
         "K": 320,
         "U0_op_norm_at_s0": 0.4667756405957066,
-        "c0_from_C_div_K14": 2.049731113872348,
-        "m0_from_M_div_K14": 2.896179708270351,
-        "p0_from_P_div_K14": 2.898308509152122,
+        "c0_from_C_div_K14": 2.050625226415986,
+        "m0_from_M_div_K14": 2.880739356627757,
+        "p0_from_P_div_K14": 2.9165875259838328,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 2.8740993132052397,
-        "r0_from_R_div_K14": 2.047591644357861
+        "r0_from_R_div_K14": 2.048470513083554
       },
       {
         "K": 640,
         "U0_op_norm_at_s0": 0.39364113997790773,
-        "c0_from_C_div_K14": 2.0427102674142934,
-        "m0_from_M_div_K14": 2.887835482817908,
-        "p0_from_P_div_K14": 2.8881061036922357,
+        "c0_from_C_div_K14": 2.0442055331780655,
+        "m0_from_M_div_K14": 2.8843769223715197,
+        "p0_from_P_div_K14": 2.8958276634733293,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 2.9050129272311396,
-        "r0_from_R_div_K14": 2.0414977226669033
+        "r0_from_R_div_K14": 2.0429928056562843
       },
       {
         "K": 1280,
         "U0_op_norm_at_s0": 0.3284598058092042,
-        "c0_from_C_div_K14": 2.058053450121788,
-        "m0_from_M_div_K14": 2.9103392299886077,
-        "p0_from_P_div_K14": 2.909795577207707,
+        "c0_from_C_div_K14": 2.0578570469368587,
+        "m0_from_M_div_K14": 2.909717805429343,
+        "p0_from_P_div_K14": 2.9098651842726055,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 2.919064021969153,
-        "r0_from_R_div_K14": 2.057403439579569
+        "r0_from_R_div_K14": 2.0572096975321044
       },
       {
         "K": 5120,
         "U0_op_norm_at_s0": 0.2323502033089423,
-        "c0_from_C_div_K14": 2.0566918734784507,
-        "m0_from_M_div_K14": 2.9085570817014634,
-        "p0_from_P_div_K14": 2.908420930469631,
+        "c0_from_C_div_K14": 2.056643814214027,
+        "m0_from_M_div_K14": 2.9084034359874256,
+        "p0_from_P_div_K14": 2.9084389106365984,
         "pred_LG": 2.056235346249885,
         "r0_exact_sup_div_K14": 2.91072893400119,
-        "r0_from_R_div_K14": 2.0565327307697503
+        "r0_from_R_div_K14": 2.056484863134414
       }
     ],
     "mu_alpha_K_rows": [
@@ -254,13 +316,20 @@
     }
   },
   "sympy_residuals": {
+    "b_pm_closed_form_residual": "0",
     "d_s_E_I_residual": "0",
+    "db_pm_closed_form_residual": "0",
     "delta_U_I_norm_sq_residual": "0",
     "det_V0_mu0_residual": "0",
+    "inner_rescaled_M_residual": "0",
+    "inner_rescaled_P_residual": "0",
     "mu0_M_residual": "0",
+    "mu0_PM_modified_energy_dF_residual": "0",
     "mu0_P_residual": "0",
+    "mu0_UI_norm_in_PM_residual": "0",
     "potential_hermitian_residual": "0",
     "principal_det_V_AR": "0",
+    "principal_full_char_det_residual": "0",
     "principal_null_vec": "0",
     "principal_tr_V_AR": "0",
     "rotated_eqA_residual": "0",
@@ -269,5 +338,5 @@
     "rotation_orthogonality_residual": "0"
   },
   "theorem": "Theorem 3",
-  "title": "Exact constant-coefficient diagonalization of Polarization I, K^{1/4} amplification in delta rho, high-mu null mode, and sym_pol dd1 diagnostic"
+  "title": "Exact constant-coefficient diagonalization of Polarization I, rigorous two-sided K^{1/4} proof for the flat-interval mu=0 mode via (P,M) modified energy (with sin^2 s0 resonant transfer), high-mu null mode, and sym_pol dd1 diagnostic"
 }
